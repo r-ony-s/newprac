@@ -1,7 +1,9 @@
 from django.shortcuts import redirect, render
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from . import forms
 from .forms import RegistrationForm
-from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth.forms import AuthenticationForm,PasswordChangeForm
 from django.contrib.auth import authenticate, login
 
 # Create your views here.
@@ -37,3 +39,31 @@ def user_login(request):
     else:
         form=AuthenticationForm()
     return render(request, 'register.html', {'form': form,'type':'login'})
+@login_required(login_url='/login/')
+def Profile(request):
+    if request.method == 'POST':
+        profile_form = forms.ChangeUserForm(request.POST, instance=request.user)
+        if profile_form.is_valid():
+            profile_form.save()
+            messages.success(request, 'Profile updated successfully.')
+            return redirect('profile')
+    else:
+        profile_form = forms.ChangeUserForm(instance=request.user)
+    return render(request, 'profile.html', {'form': profile_form})
+             # Or redirect to login page
+         
+def UserPassChange(request):
+    if request.method == 'POST':
+        form = PasswordChangeForm(request.user, request.POST)
+        if form.is_valid():
+            form.save()
+            update_session_auth_hash(request, form.user)
+            messages.success(request, 'Password changed successfully.')
+            return redirect('profile')
+    else:
+        form = PasswordChangeForm(request.user)
+    return render(request, 'update_pass.html', {'form': form})
+
+             # Or redirect to login page
+         
+    
